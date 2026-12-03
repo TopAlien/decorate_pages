@@ -1,5 +1,6 @@
 <script setup>
 import WidgetLayoutPicker from '../../../components/widget-layout-picker.vue'
+import ResourceField from '../../../resource-library/resource-field.vue'
 import { CarouselLayout } from '../config.js'
 
 const config = defineModel('config', { type: Object, required: true })
@@ -28,7 +29,7 @@ function moveSlide(index, direction) {
 </script>
 
 <template>
-  <a-form :model="config" layout="vertical">
+  <a-form :model="config" layout="horizontal" auto-label-width>
     <a-form-item field="layout" label="组件布局">
       <WidgetLayoutPicker
         :options="CarouselLayout.items"
@@ -38,8 +39,12 @@ function moveSlide(index, direction) {
     </a-form-item>
     <fieldset v-for="(slide, index) in config.slides" :key="slide.id" class="slide-fields">
       <legend>图片 {{ index + 1 }}</legend>
-      <a-form-item :field="'slides.' + index + '.image'" label="图片地址">
-        <a-input :model-value="slide.image" @update:model-value="updateSlide(slide.id, { image: $event })" />
+      <a-form-item :field="'slides.' + index + '.image'" label="图片">
+        <resource-field
+          type-prefix="image/"
+          :model-value="slide.image"
+          @update:model-value="updateSlide(slide.id, { image: $event })"
+        />
       </a-form-item>
       <a-form-item :field="'slides.' + index + '.title'" label="标题">
         <a-input :model-value="slide.title" @update:model-value="updateSlide(slide.id, { title: $event })" />

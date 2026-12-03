@@ -1,6 +1,7 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, inject, provide, ref, shallowRef, watch } from 'vue'
 import { Message } from '@arco-design/web-vue'
+import { IconLocation, IconToBottom, IconToTop } from '@arco-design/web-vue/es/icon'
 import pageSettingMap from '../auto-import/page-setting-map.js'
 import componentSettingMap from '../auto-import/component-setting-map.js'
 import { EditorSetting, PageSnapshot } from '../config/editor-enums.js'
@@ -13,6 +14,8 @@ import HeaderHandle from './handle/index.vue'
 import Panel from './panel/index.vue'
 import Render from './render/index.vue'
 import ComponentManage from './setting/component-manage.vue'
+import ResourceLibrary from '../resource-library/resource-library.vue'
+import { OPEN_RESOURCE_LIBRARY, RESOURCE_PREVIEW } from '../resource-library/resource-library-context.js'
 
 const props = defineProps({
   pageType: { type: String, required: true }
@@ -35,6 +38,10 @@ let nextWidgetId = widgets.value.reduce((largestId, widget) => Math.max(largestI
 const selectedWidgetId = ref(null)
 const currentSetting = ref(EditorSetting.PAGE)
 const previewVisible = ref(false)
+const canvasScroll = ref(null)
+const resourceRequest = shallowRef(null)
+const { visible: resourcePreviewOpen, open: openResourcePreview } = inject(RESOURCE_PREVIEW)
+provide(OPEN_RESOURCE_LIBRARY, request => { resourceRequest.value = request })
 
 const currentWidget = computed(() => widgets.value.find(widget => widget.id === selectedWidgetId.value))
 const panelGroups = computed(() => {
@@ -70,6 +77,19 @@ function selectWidget(id) {
   selectedWidgetId.value = id
   currentSetting.value = EditorSetting.WIDGET
 }
+
+function scrollToSelectedWidget() {
+  const viewport = canvasScroll.value
+  const selected = viewport.querySelector('.widget_item--active')
+  if (!selected) return
+
+  const offset = selected.getBoundingClientRect().top - viewport.getBoundingClientRect().top
+  viewport.scrollTo({ top: viewport.scrollTop + offset - 12 })
+}
+
+watch(selectedWidgetId, id => {
+  if (id != null && currentSetting.value === EditorSetting.MANAGE) scrollToSelectedWidget()
+}, { flush: 'post' })
 
 function addWidget(item) {
   if (fullPanelItemIds.value.has(item.id)) return
@@ -139,18 +159,22 @@ function publishPage() {
 
 <template>
   <div class="editor">
-    <HeaderHandle @preview="previewVisible = true" @save="saveDraft" @publish="publishPage" />
+    <HeaderHandle
+      @open-resource-library="resourceRequest = {}"
+      @preview="previewVisible = true"
+      @save="saveDraft"
+      @publish="publishPage"
+    />
     <div class="layout">
       <aside class="layout_panel">
         <Panel :panel="panelGroups" :clone-widget="createWidget" @add-widget="addWidget" />
       </aside>
-      <main class="layout_render">
+      <main ref="canvasScroll" class="layout_render">
         <Render
           :widgets="widgets"
           :title="config.title"
           :selected-widget-id="selectedWidgetId"
           :copy-blocked-panel-ids="fullPanelItemIds"
-          :follow-selection="currentSetting === EditorSetting.MANAGE"
           editable
           @update:widgets="updateCanvasWidgets"
           @select-page="selectSetting(EditorSetting.PAGE)"
@@ -174,6 +198,21 @@ function publishPage() {
             {{ item.label }}
           </a-button>
         </template>
+      </a-space>
+
+      <a-space class="canvas-navigation" direction="vertical" role="group" aria-label="画布导航">
+        <a-button long @click="canvasScroll.scrollTo({ top: 0 })">
+          <template #icon><icon-to-top aria-hidden="true" /></template>
+          到顶部
+        </a-button>
+        <a-button long @click="canvasScroll.scrollTo({ top: canvasScroll.scrollHeight })">
+          <template #icon><icon-to-bottom aria-hidden="true" /></template>
+          到底部
+        </a-button>
+        <a-button long :disabled="!currentWidget" @click="scrollToSelectedWidget">
+          <template #icon><icon-location aria-hidden="true" /></template>
+          定位选中
+        </a-button>
       </a-space>
 
       <aside class="layout_setting">
@@ -222,10 +261,22 @@ function publishPage() {
       aria-modal="true"
       :footer="false"
       :width="440"
+      :mask-closable="!resourcePreviewOpen"
+      :esc-to-close="!resourcePreviewOpen"
       unmount-on-close
     >
       <Render :widgets="widgets" :title="config.title" />
     </a-modal>
+    <ResourceLibrary
+      v-if="resourceRequest"
+      :type-prefix="resourceRequest.typePrefix"
+      :value="resourceRequest.value"
+      :selectable="Boolean(resourceRequest.onSelect)"
+      :preview-open="resourcePreviewOpen"
+      @close="resourceRequest = null"
+      @select="resourceRequest.onSelect($event); resourceRequest = null"
+      @preview="openResourcePreview"
+    />
   </div>
 </template>
 
@@ -267,5 +318,12 @@ function publishPage() {
   position: absolute;
   right: 385px;
   top: 50px;
+}
+
+.canvas-navigation {
+  position: absolute;
+  right: 385px;
+  bottom: 16px;
+  z-index: 2;
 }
 </style>

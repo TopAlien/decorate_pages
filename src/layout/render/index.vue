@@ -1,5 +1,5 @@
 <script setup>
-import { provide, ref, watch } from 'vue'
+import { provide } from 'vue'
 import Draggable from 'vuedraggable'
 import { IconCopy, IconDelete } from '@arco-design/web-vue/es/icon'
 import PhoneView from '../../components/phone-view.vue'
@@ -10,24 +10,16 @@ const props = defineProps({
   title: { type: String, default: '' },
   selectedWidgetId: Number,
   copyBlockedPanelIds: { type: Set, default: () => new Set() },
-  followSelection: Boolean,
   editable: Boolean,
   publishedPageType: String
 })
 provide(WIDGET_VIEW, props)
 const widgets = defineModel('widgets', { type: Array, required: true })
 const emit = defineEmits(['select-page', 'select-widget', 'copy-widget', 'remove-widget'])
-const canvas = ref(null)
-
-watch(() => props.selectedWidgetId, id => {
-  if (props.followSelection && id != null) {
-    canvas.value?.querySelector('.widget_item--active')?.scrollIntoView({ block: 'start', inline: 'nearest' })
-  }
-}, { flush: 'post' })
 </script>
 
 <template>
-  <div ref="canvas" class="render_wrap" :class="{ 'render-wrap--editable': props.editable }">
+  <div class="render_wrap" :class="{ 'render-wrap--editable': props.editable }">
     <PhoneView>
       <component
         :is="props.editable ? 'button' : 'div'"

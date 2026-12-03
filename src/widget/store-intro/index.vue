@@ -1,4 +1,5 @@
 <script setup>
+import ResourceImage from '../../resource-library/resource-image.vue'
 import { StoreIntroLayout } from './config.js'
 
 const props = defineProps({
@@ -14,7 +15,7 @@ const props = defineProps({
         (props.widget.componentConfig.layout ?? StoreIntroLayout.STACKED) === StoreIntroLayout.SIDE
     }"
   >
-    <img
+    <resource-image
       v-if="props.widget.componentConfig.image"
       :src="props.widget.componentConfig.image"
       alt=""

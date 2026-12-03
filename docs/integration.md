@@ -59,7 +59,7 @@ const config = defineModel('config', { type: Object, required: true })
 </script>
 
 <template>
-  <a-form :model="config" layout="vertical">
+  <a-form :model="config" layout="horizontal" auto-label-width>
     <a-form-item field="title" label="标题">
       <a-input
         :model-value="config.title"
@@ -79,7 +79,7 @@ import { IconImage } from '@arco-design/web-vue/es/icon'
 
 ```js
 {
-  id: '1-4',
+  id: '1-5',
   label: '活动横幅',
   icon: markRaw(IconImage),
   name: 'promo-banner',
@@ -108,6 +108,28 @@ Vite 按目录自动收集渲染组件和设置表单。使用短横线命名目
 - 从左侧点击或拖入组件，核对初始内容、设置表单和实时渲染。省略独立表单时，确认右侧显示默认组件设置。
 - 组件允许多个实例时，复制一个实例并分别修改，确认配置独立。设有数量上限时，确认达到上限后无法继续添加或复制。
 - 保存草稿并刷新，确认配置与顺序恢复。预览并发布，核对发布页上的显示和交互。已有组件修改字段结构时，同时验证旧草稿和发布快照。
+
+### 文件选择规范
+
+页面和组件设置中的文件字段统一使用 `resource-field.vue`。图片字段传 `type-prefix="image/"`，其他只接受单类媒体的字段传对应 MIME 前缀。允许所有文件时省略此前缀。表单使用 `layout="horizontal" auto-label-width` 保持标签和控件同行。[资源字段组件](../src/resource-library/resource-field.vue)
+
+```vue
+<a-form-item field="image" label="图片">
+  <resource-field
+    type-prefix="image/"
+    :model-value="config.image"
+    @update:model-value="config = { ...config, image: $event }"
+  />
+</a-form-item>
+```
+
+图片渲染使用 `resource-image.vue`，支持现有图片地址、`resource:` 开头的上传文件引用与 `sample:` 开头的内置素材引用。上传文件保存在 IndexedDB，内置素材随应用构建，配置、草稿和发布快照都只保存引用字符串。其他上传文件可用 `readResource` 按引用读取。[资源图片组件](../src/resource-library/resource-image.vue) · [资源存储](../src/resource-library/resource-store.js)
+
+### 内置素材来源
+
+茶杯、热咖啡、礼盒、快递包裹、盆栽和日历均由 OpenMoji 设计，采用 16.0.0 版本的原始 SVG，图片内容未经修改。素材采用 CC BY-SA 4.0，资源库中可以查看每张图的原始文件。[OpenMoji](https://openmoji.org/) · [许可条款](https://creativecommons.org/licenses/by-sa/4.0/)
+
+门店提示音（WAV）、封面短片（WebM）、公告（TXT）、商品清单（CSV）、门店配置（JSON）和门店开放指南（PDF）是本项目制作的示例文件。[素材清单](../src/resource-library/built-in-resources.js)
 
 ## 新增页面配置
 

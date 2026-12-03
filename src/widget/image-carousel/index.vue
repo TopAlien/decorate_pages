@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
+import ResourceImage from '../../resource-library/resource-image.vue'
 import { CarouselLayout } from './config.js'
 
 const props = defineProps({
@@ -8,7 +9,7 @@ const props = defineProps({
 
 const viewport = ref(null)
 const activeIndex = ref(0)
-// 未填写图片地址的编辑项保留在设置中，填入地址后加入轮播。
+// 未选择图片的编辑项保留在设置中，选择后加入轮播。
 const slides = computed(() => props.widget.componentConfig.slides.filter(slide => slide.image))
 
 function scrollToSlide(index) {
@@ -53,7 +54,7 @@ watch(() => slides.value.length, count => {
         class="carousel-slide"
         :aria-hidden="index !== activeIndex"
       >
-        <img :src="slide.image" alt="" :loading="index === 0 ? 'eager' : 'lazy'" draggable="false" />
+        <resource-image :src="slide.image" alt="" :loading="index === 0 ? 'eager' : 'lazy'" draggable="false" />
         <div v-if="slide.title || slide.description" class="carousel-caption">
           <h2 v-if="slide.title">{{ slide.title }}</h2>
           <p v-if="slide.description">{{ slide.description }}</p>

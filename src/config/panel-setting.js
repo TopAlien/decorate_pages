@@ -1,5 +1,5 @@
 import { markRaw } from 'vue'
-import { IconCalendar, IconClockCircle, IconGift, IconHeart, IconHistory, IconMinus } from '@arco-design/web-vue/es/icon'
+import { IconCalendar, IconClockCircle, IconFile, IconGift, IconHeart, IconHistory, IconMinus } from '@arco-design/web-vue/es/icon'
 import shopSearchIcon from '../assets/panel/shop_search.png'
 import shopIcon from '../assets/panel/goods.png'
 import { STOREFRONT_PANEL } from './storefront-panel.js'
@@ -34,6 +34,25 @@ export const panel = [
         name: 'section-divider',
         useComponentName: 'section-divider-setting',
         componentConfig: { label: '', color: '#c8cec3', thickness: 1, spacing: 12 }
+      },
+      {
+        id: '1-4',
+        label: '文件资源',
+        icon: markRaw(IconFile),
+        name: 'file-attachments',
+        useComponentName: 'file-attachments-setting',
+        componentConfig: {
+          title: '文件资源',
+          files: [
+            { id: 1, source: 'sample:tea-cup' },
+            { id: 2, source: 'sample:store-chime' },
+            { id: 3, source: 'sample:store-cover' },
+            { id: 4, source: 'sample:store-notice' },
+            { id: 5, source: 'sample:product-catalog' },
+            { id: 6, source: 'sample:store-profile' },
+            { id: 7, source: 'sample:store-guide' }
+          ]
+        }
       }
     ]
   },

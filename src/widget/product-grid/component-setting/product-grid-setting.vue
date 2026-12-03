@@ -5,6 +5,8 @@ import '@arco-design/web-vue/es/input-number/style/index.js'
 import '@arco-design/web-vue/es/select/style/index.js'
 import '@arco-design/web-vue/es/switch/style/index.js'
 import WidgetLayoutPicker from '../../../components/widget-layout-picker.vue'
+import ResourceField from '../../../resource-library/resource-field.vue'
+import ResourceImage from '../../../resource-library/resource-image.vue'
 import { DEFAULT_PRODUCT_GRID_DISPLAY, ProductGridColumns, ProductGridLayout, StorefrontCategory } from '../config.js'
 
 const config = defineModel('config', { type: Object, required: true })
@@ -45,7 +47,7 @@ function removeProduct(id) {
 </script>
 
 <template>
-  <a-form :model="config" layout="vertical">
+  <a-form :model="config" layout="horizontal" auto-label-width>
     <a-form-item field="title" label="区域标题">
       <a-input :model-value="config.title" @update:model-value="config = { ...config, title: $event }" />
     </a-form-item>
@@ -92,7 +94,7 @@ function removeProduct(id) {
       <a-collapse-item v-for="(product, index) in config.products" :key="product.id">
         <template #header>
           <div class="product-summary">
-            <img v-if="product.image" :src="product.image" alt="" width="30" height="30" />
+            <resource-image v-if="product.image" :src="product.image" alt="" width="30" height="30" />
             <span>{{ product.name || '商品 ' + (index + 1) }}</span>
           </div>
         </template>
@@ -100,8 +102,12 @@ function removeProduct(id) {
         <a-form-item :field="'products.' + index + '.name'" label="商品名称">
           <a-input :model-value="product.name" @update:model-value="updateProduct(product.id, { name: $event })" />
         </a-form-item>
-        <a-form-item :field="'products.' + index + '.image'" label="图片地址">
-          <a-input :model-value="product.image" @update:model-value="updateProduct(product.id, { image: $event })" />
+        <a-form-item :field="'products.' + index + '.image'" label="商品图">
+          <resource-field
+            type-prefix="image/"
+            :model-value="product.image"
+            @update:model-value="updateProduct(product.id, { image: $event })"
+          />
         </a-form-item>
         <a-form-item :field="'products.' + index + '.price'" label="价格（元）">
           <PriceInput

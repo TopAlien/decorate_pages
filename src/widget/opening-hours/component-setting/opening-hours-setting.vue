@@ -16,7 +16,7 @@ const schedules = computed(() => [
 </script>
 
 <template>
-  <a-form :model="config" layout="vertical">
+  <a-form :model="config" layout="horizontal" auto-label-width>
     <a-form-item field="title" label="营业时间标题">
       <a-input :model-value="config.title" @update:model-value="config = { ...config, title: $event }" />
     </a-form-item>

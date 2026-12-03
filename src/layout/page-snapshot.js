@@ -25,7 +25,7 @@ export function readPageSnapshot(pageType, snapshot) {
 export function writePageSnapshot(pageType, snapshot, config, widgets) {
   const data = {
     config,
-    // 组件类型和图片来自注册表，快照只需要保存稳定标识、实例配置和顺序。
+    // 上传文件独立存放在资源库，实例配置只保存资源引用。
     widgets: widgets.map(({ id, panelItemId, componentConfig }) => ({ id, panelItemId, componentConfig }))
   }
 

@@ -1,10 +1,16 @@
 <script setup>
-const emit = defineEmits(['preview', 'save', 'publish'])
+import { IconFolder } from '@arco-design/web-vue/es/icon'
+
+const emit = defineEmits(['open-resource-library', 'preview', 'save', 'publish'])
 </script>
 
 <template>
   <div class="handle_collection">
     <a-space size="medium">
+      <a-button @click="emit('open-resource-library')">
+        <template #icon><icon-folder aria-hidden="true" /></template>
+        资源库
+      </a-button>
       <a-button @click="emit('preview')">
         <template #icon>
           <icon-mobile />

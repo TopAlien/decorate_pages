@@ -6,7 +6,7 @@ const config = defineModel('config', { type: Object, required: true })
 </script>
 
 <template>
-  <a-form :model="config" layout="vertical">
+  <a-form :model="config" layout="horizontal" auto-label-width>
     <a-form-item field="label" label="分割文字">
       <a-input
         :model-value="config.label"

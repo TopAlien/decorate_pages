@@ -1,8 +1,17 @@
 <script setup>
+import { computed, defineAsyncComponent, provide, shallowRef } from 'vue'
 import Layout from './layout/index.vue'
 import Render from './layout/render/index.vue'
 import { PageSnapshot, PageType } from './config/editor-enums.js'
 import { readPageSnapshot } from './layout/page-snapshot.js'
+import { RESOURCE_PREVIEW } from './resource-library/resource-library-context.js'
+
+const ResourcePreview = defineAsyncComponent(() => import('./resource-library/resource-preview.vue'))
+const resourcePreview = shallowRef(null)
+provide(RESOURCE_PREVIEW, {
+  visible: computed(() => Boolean(resourcePreview.value)),
+  open: resource => { resourcePreview.value = resource }
+})
 
 const query = new URLSearchParams(location.search)
 const requestedType = query.get('type')
@@ -30,6 +39,7 @@ if (isPublished) {
     :published-page-type="pageType"
   />
   <a-empty v-else :description="publishedError || '暂无发布页面'" />
+  <ResourcePreview v-if="resourcePreview" :resource="resourcePreview" @close="resourcePreview = null" />
 </template>
 
 <style>

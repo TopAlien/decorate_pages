@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref } from 'vue'
+import ResourceImage from '../../resource-library/resource-image.vue'
 import { DEFAULT_PRODUCT_GRID_DISPLAY, ProductGridLayout, StorefrontCategory } from './config.js'
 
 const props = defineProps({
@@ -44,7 +45,14 @@ const products = computed(() => {
     >
       <li v-for="product in products" :key="product.id" class="product-card">
         <div class="product-image">
-          <img v-if="product.image" :src="product.image" :alt="product.name" width="480" height="480" loading="lazy" />
+          <resource-image
+            v-if="product.image"
+            :src="product.image"
+            :alt="product.name"
+            width="480"
+            height="480"
+            loading="lazy"
+          />
         </div>
         <div class="product-details">
           <h3>{{ product.name }}</h3>
