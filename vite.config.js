@@ -1,18 +1,25 @@
-import { defineConfig } from 'vite';
-import vue from '@vitejs/plugin-vue';
-import vueJsx from '@vitejs/plugin-vue-jsx';
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
 
-// https://vitejs.dev/config/
 export default defineConfig({
   css: {
     preprocessorOptions: {
       less: {
         modifyVars: {
-          "arcoblue-6": "#155bd4",
+          'arcoblue-6': '#155bd4'
         },
-        javascriptEnabled: true,
-      },
-    },
+        javascriptEnabled: true
+      }
+    }
   },
-  plugins: [vue(), vueJsx()],
-});
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'arco', test: /node_modules[\\/]@arco-design[\\/]/ }]
+        }
+      }
+    }
+  },
+  plugins: [vue()]
+})

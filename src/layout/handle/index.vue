@@ -1,19 +1,23 @@
+<script setup>
+const emit = defineEmits(['preview', 'save', 'publish'])
+</script>
+
 <template>
   <div class="handle_collection">
     <a-space size="medium">
-      <a-button>
+      <a-button @click="emit('preview')">
         <template #icon>
           <icon-mobile />
         </template>
         预览
       </a-button>
-      <a-button type="primary">
+      <a-button type="primary" @click="emit('save')">
         <template #icon>
           <icon-save />
         </template>
         保存
       </a-button>
-      <a-button type="primary">
+      <a-button type="primary" @click="emit('publish')">
         <template #icon>
           <icon-computer />
         </template>
@@ -22,8 +26,6 @@
     </a-space>
   </div>
 </template>
-
-<script setup></script>
 
 <style lang="less">
 .handle_collection {

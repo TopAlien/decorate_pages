@@ -1,78 +1,56 @@
+<script setup>
+import Draggable from 'vuedraggable'
+import WidgetIcon from '../../components/widget-icon.vue'
+
+const props = defineProps({
+  panel: { type: Array, required: true },
+  cloneWidget: { type: Function, required: true }
+})
+const emit = defineEmits(['add-widget'])
+</script>
+
 <template>
   <a-collapse
     class="collapse_slide"
-    :default-active-key="defaultActive"
+    :default-active-key="props.panel.map(group => group.id)"
     expand-icon-position="right"
   >
     <a-collapse-item
-      v-for="(group, index) in props.panel"
+      v-for="group in props.panel"
       :key="group.id"
       :header="group.label"
     >
-      <draggable
+      <Draggable
         class="panel_group"
         :list="group.children"
-        :group="{ name: 'slide_drag', pull: 'clone', put: false }"
+        :group="{ name: 'widgets', pull: 'clone', put: false }"
+        :sort="false"
         item-key="id"
         handle=".mover"
-        @end="target => handleClone(target, index)"
+        :clone="props.cloneWidget"
       >
         <template #item="{ element }">
-          <div :class="['slide_item', hasMover(element)]">
-            <img :src="element.icon" />
-            <div class="panel_label">{{ element.label }}</div>
-            <p
-              class="select_proportion"
-              v-show="element.maxCount"
-            >
-              <span>{{ element.currentCount || 0 }}/{{ element.maxCount }}</span>
-            </p>
-          </div>
+          <button
+            type="button"
+            class="slide_item"
+            :class="{ mover: !element.maxCount || element.currentCount < element.maxCount }"
+            :disabled="!!element.maxCount && element.currentCount >= element.maxCount"
+            @click="emit('add-widget', element)"
+          >
+            <WidgetIcon :icon="element.icon" />
+            <span class="panel_label">{{ element.label }}</span>
+            <span v-if="element.maxCount" class="select_proportion">
+              {{ element.currentCount }}/{{ element.maxCount }}
+            </span>
+          </button>
         </template>
-      </draggable>
+      </Draggable>
     </a-collapse-item>
   </a-collapse>
 </template>
 
-<script setup>
-import { ref, computed } from 'vue'
-import draggable from 'vuedraggable'
-
-const props = defineProps({
-  panel: {
-    type: Array,
-    default: () => []
-  }
-})
-
-const defaultActive = ref(props.panel.map(item => item.id))
-
-const hasMover = computed(() => element => {
-  if (element && element.maxCount && Number(element.currentCount || 0) >= Number(element.maxCount || 0)) {
-    console.log('超过限制 不能拖动了！')
-    return 'cus_pointer'
-  }
-  return 'mover'
-})
-
-const handleClone = (target, groupIndex) => {
-  if (target.pullMode === 'clone') {
-    try {
-      const count = Number(props.panel[groupIndex].children[target.oldIndex].currentCount || 0)
-      props.panel[groupIndex].children[target.oldIndex].currentCount = count + 1
-    } catch {
-      console.error('计数问题')
-    }
-  }
-}
-</script>
-
 <style>
-.collapse_slide.arco-collapse {
-  line-height: normal;
-  border: none;
-  border-radius: none;
-}
+.collapse_slide.arco-collapse,
 .collapse_slide.arco-collapse .arco-collapse-item,
 .collapse_slide.arco-collapse .arco-collapse-item-active > .arco-collapse-item-header,
 .collapse_slide.arco-collapse .arco-collapse-item-header.arco-collapse-item-header-right {
@@ -80,61 +58,61 @@ const handleClone = (target, groupIndex) => {
 }
 .collapse_slide.arco-collapse .arco-collapse-item-content {
   background-color: white;
+  padding: 13px 13px 0;
 }
-.collapse_slide .arco-collapse-item-content {
-  padding: 13px 13px 0 13px;
-}
-.panel_wrap {
-  padding: 10px 10px 0;
-}
+
 .panel_group {
-  width: 100%;
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
+
 .slide_item {
+  position: relative;
   width: 80px;
-  padding: 10px 0 10px;
-  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
   text-align: center;
   font-size: 12px;
   color: #323233;
 }
 
 .panel_label {
-  width: 100%;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: 500;
 }
 
-.slide_item img {
-  width: 32px;
-  height: 32px;
-  margin-bottom: 5px;
-  border-radius: 5px;
-}
-
-.slide_item:hover {
+.slide_item:not(:disabled):hover {
   cursor: move;
-  color: white;
-  background-color: #155bd4;
-  border-radius: 2px;
+  color: #155bd4;
+  background-color: #f6f8fc;
 }
 
-.panel_group--title {
-  width: 100%;
-}
-
-.cus_pointer {
-  cursor: pointer !important;
+.slide_item:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .select_proportion {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  padding: 0 4px;
+  border: 1px solid white;
+  border-radius: 8px;
+  background: #e8effb;
+  color: #3a5c97;
   font-size: 10px;
-  color: #7d7e80;
-  margin: 4px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
 }
 </style>

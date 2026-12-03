@@ -1,83 +1,45 @@
-### 开发指北-1
+# 店铺装修编辑器
 
-#### 新增组件？
-##### /widget 下新建组件， /config/panelSetting.js 新配置即可。
+使用 Vue 3、Vite、Arco Design Vue 和 vuedraggable 构建的页面装修模板。可以从左侧添加组件，在中间查看手机画布，并在右侧编辑页面设置、调整组件顺序和删除组件。
 
-##### 页面设置可能会通用，所以文件夹位置在setting/pageSetting/[文件名称]下按照文件名称自动导入，使用时 component: '文件名称' 即可。
-```js
-  /autoImport/pageSettingMap.js 自动导入
+## 启动项目
+
+- Node.js 20.19+（20.x）或 22.12+
+- pnpm 10.17.0，依赖版本由 `pnpm-lock.yaml` 锁定
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-##### 页面设置不自定义，通过url携带type值指定，可以自由组合 /config/pageSettingSelect.js 例：
-```js
-export const pageConfigSelect = type => {
-  const pageConfigMap = new Map();
-  const defaultSet = {
-    /** 为页面设置配置初始化文件 */
-    config: { title: '', name: '', age: null, gender: '', ... },
-    /** 由 /autoImport/pageSettingMap.js 自动导入, 这里指定文件名称即可， 默认 defaultSetting */
-    component: 'defaultSetting',
-  };
-  pageConfigMap.set('default', defaultSet);
+打开终端输出的本地地址。编辑器使用桌面三栏布局，发布页可在窄屏浏览器中打开。
 
-  /** type 根据url链接参数获取 */
-  return pageConfigMap.get(type || 'default');
-};
+在本地地址后加 `?type=demo`，即可打开「山隐器物」演示店铺。画布预置轮播图、商品精选和图文介绍，每种组件都可以切换布局。每页最多可添加三个轮播图组件，每个轮播图里的图片可通过设置增删和排序。商品精选内置四款示例商品，可调整列数和展示项，并编辑、排序或增删商品。
+
+```bash
+pnpm build
+pnpm preview
 ```
 
-##### 组件设置文件跟随可拖动组件引入，约定位置 widget/[组件名称]/componentSetting/[文件名], 自动导入， 使用时 component: '文件名称' 即可。
-```js
-  /autoImport/componentSettingMap.js 自动导入
-```
+`pnpm build` 生成 `dist/`，可通过静态服务器部署。`pnpm preview` 用于在本机验证这份构建产物。
 
-#### config/panelSetting.js
-```js
+## 操作指南
 
-{
-  id: '2',
-  /** 
-   * 分组名称
-   */
-  label: '业务组件',
-  children: [
-    {
-      /** 命名规则：pid-id */
-      id: '2-1',
-      /** 装修组件名称 */
-      label: '商品',
-      /** 组件Icon */
-      icon: '商品ICON',
-      /** 
-       * /autoImport/renderComponentsMap.js 自动导入
-       * 设置widget下一级目录名称作为组件名即可 内部文件必须存在一个index.vue作为组件页面
-       * */
-      name: 'ShopSearch',
-      /** 
-       * /autoImport/componentSettingMap.js 自动导入
-       * 组件所使用的组件配置页面
-       * */
-      useComponentName: 'shopSearchSetting'
-      /** 组件配置 */
-      componentConfig: {},
-      /** 当前组件最大可渲染几个， 不填写或0表示无限制 */
-      maxCount: 10,
-      /** 当前组件渲染了几个， 字段可不填， 手动填写场景： 当前组件需要开通权限*/
-      currentCount: 0,
-    }
-  ]
-}
+1. 点击或拖动左侧组件，将它添加到画布。带有计数的组件达到上限后，需要删除一个实例才能继续添加。
+2. 点击画布顶部标题或右侧「页面设置」，编辑页面标题和名称。可以在画布中直接上下拖动组件调整顺序。点击组件可以编辑设置，也可以通过组件旁边的按钮复制或删除。
+3. 在「组件管理」中点击列表项，可选中并定位到画布上的组件。也可以调整顺序、复制或删除单个组件，或确认后清空画布。副本放在原组件后面，保留原配置并计入数量上限。
+4. 点击「预览」查看当前编辑内容。点击「保存」写入本地草稿，同一地址下刷新后可继续编辑。
+5. 点击「发布」建立当前页面的发布快照，并在新标签页打开独立页面。可以用 `?view=published` 再次打开。重新发布会更新这份快照。
 
-```
+草稿和发布快照都保存在当前浏览器内，并按站点地址、部署路径和页面类型隔离。发布页依赖同一应用地址可访问；更换浏览器、地址或清除站点数据会影响草稿和发布快照的读取。
 
-## 说明
-  1、在不同的场景可能会遇到页面设置不同的情况，比如这个装修页可以配置页面背景，另一个装修页不可以，所以页面配置设置成了可配置选取，页面设置按照文档注册组合即可。
-  2、panel内组件无需手动组册，只需按照约定填写文件名即可。
-  3、每个组件配置和组件放入同一文件夹内componentSetting下自动导入，方便组件一起维护。
+## 开发对接
 
-### 目前是模版状态，基本成型写想要的组件样式就可以了
-![alt text](./src/assets/11.png)
+- [组件注册、页面类型、存储格式与后端对接](docs/integration.md)
 
-### 新增组件渲染个数限制，部分优化
-![alt text](./src/assets/22.png)
+仓库中的「商品」和「商品搜索」组件是渲染示例。项目接入方需要提供实际的数据源、组件行为及对应的配置表单。
 
-[![趋势图](https://starchart.cc/TopAlien/decorate_pages.svg)](https://starchart.cc/TopAlien/decorate_pages)
+## 早期界面截图
+
+![三栏装修编辑器](./src/assets/11.png)
+![组件数量限制示例](./src/assets/22.png)
