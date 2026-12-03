@@ -1,17 +1,20 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { provide, ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 import { IconCopy, IconDelete } from '@arco-design/web-vue/es/icon'
 import PhoneView from '../../components/phone-view.vue'
 import renderComponentsMap from '../../auto-import/render-components-map.js'
+import { WIDGET_VIEW } from '../widget-activity.js'
 
 const props = defineProps({
   title: { type: String, default: '' },
   selectedWidgetId: Number,
   copyBlockedPanelIds: { type: Set, default: () => new Set() },
   followSelection: Boolean,
-  editable: Boolean
+  editable: Boolean,
+  publishedPageType: String
 })
+provide(WIDGET_VIEW, props)
 const widgets = defineModel('widgets', { type: Array, required: true })
 const emit = defineEmits(['select-page', 'select-widget', 'copy-widget', 'remove-widget'])
 const canvas = ref(null)
@@ -26,10 +29,14 @@ watch(() => props.selectedWidgetId, id => {
 <template>
   <div ref="canvas" class="render_wrap" :class="{ 'render-wrap--editable': props.editable }">
     <PhoneView>
-      <button v-if="props.editable" type="button" class="render_header" @click="emit('select-page')">
-        {{ props.title || '页面标题' }}
-      </button>
-      <div v-else class="render_header">{{ props.title || '页面标题' }}</div>
+      <component
+        :is="props.editable ? 'button' : 'div'"
+        :type="props.editable ? 'button' : undefined"
+        class="render_header"
+        @click="props.editable && emit('select-page')"
+      >
+        <span>{{ props.title || '页面标题' }}</span>
+      </component>
       <Draggable
         v-if="props.editable"
         v-model="widgets"
@@ -81,12 +88,9 @@ watch(() => props.selectedWidgetId, id => {
         </template>
       </Draggable>
       <div v-else class="widget_dragWrap">
-        <component
-          :is="renderComponentsMap[widget.name]"
-          v-for="widget in widgets"
-          :key="widget.id"
-          :widget="widget"
-        />
+        <div v-for="widget in widgets" :key="widget.id" class="widget_item">
+          <component :is="renderComponentsMap[widget.name]" :widget="widget" />
+        </div>
       </div>
     </PhoneView>
   </div>
@@ -99,16 +103,18 @@ watch(() => props.selectedWidgetId, id => {
 
 .widget_item {
   position: relative;
-  min-height: 27px;
+  display: flow-root;
+}
+
+.render-wrap--editable .widget_item {
   cursor: grab;
 }
 
-.widget_item:hover {
+.render-wrap--editable .widget_item:hover {
   outline: 1px dashed #155bd4;
 }
 
-.widget_item.widget_item--active {
-  min-height: 62px;
+.render-wrap--editable .widget_item.widget_item--active {
   outline: 2px solid #155bd4;
   z-index: 1;
 }
@@ -129,20 +135,27 @@ watch(() => props.selectedWidgetId, id => {
 .render_header {
   position: absolute;
   top: 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   width: 100%;
   height: 35px;
-  line-height: 35px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   text-align: center;
+}
+
+.render_header span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 button.render_header {
-  border: 0;
-  background: transparent;
   cursor: pointer;
-  font: inherit;
 }
 
 .widget-meta {

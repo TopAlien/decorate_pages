@@ -23,7 +23,12 @@ if (isPublished) {
 
 <template>
   <Layout v-if="!isPublished" :page-type="pageType" />
-  <Render v-else-if="publishedPage" :widgets="publishedPage.widgets" :title="publishedPage.config.title" />
+  <Render
+    v-else-if="publishedPage"
+    :widgets="publishedPage.widgets"
+    :title="publishedPage.config.title"
+    :published-page-type="pageType"
+  />
   <a-empty v-else :description="publishedError || '暂无发布页面'" />
 </template>
 

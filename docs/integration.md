@@ -12,22 +12,79 @@
 | 草稿与发布快照读写 | [src/layout/page-snapshot.js](../src/layout/page-snapshot.js) |
 | Arco 组件、图标与样式注册 | [src/main.js](../src/main.js) |
 
-## 注册装修组件
+## 新增装修组件
 
-以下步骤以活动横幅为例。
+### 开发前准备
 
-1. 新建 `src/widget/promo-banner/index.vue`。组件接收必传的 `widget` 对象，渲染所需字段从 `widget.componentConfig` 读取。编辑画布、预览和发布页使用同一渲染组件。
-2. 需要配置表单时，新建 `src/widget/promo-banner/component-setting/promo-banner-setting.vue`，用 `defineModel('config', { type: Object, required: true })` 接收配置。表单修改后提交新的配置对象。
-3. 在现有分组的 `children` 中注册组件。文件名和目录名采用短横线命名，注册值与目录名或去掉扩展名的文件名一致。[组件注册表](../src/config/panel-setting.js)
+- 确定组件名称、图标、所属分组、页面内的数量上限，以及一个全局唯一且稳定的注册 ID。
+- 列清楚展示字段、可编辑字段、字段类型和初始值。需要接接口时，先确认字段来源、空值约定和需要保存的业务标识。
+- 确定组件在画布、预览和发布页上的展示与交互，以及是否需要独立设置表单。
+
+### 接入步骤
+
+1. 在 `src/widget/` 下新建短横线命名的目录和 `index.vue`。画布、预览和发布页共用这个渲染入口。[渲染组件映射](../src/auto-import/render-components-map.js)
+2. 需要独立设置表单时，在组件目录的 `component-setting/` 下新建表单。表单文件名在所有装修组件中保持唯一。[组件表单映射](../src/auto-import/component-setting-map.js)
+3. 在目标分组的 `children` 中注册组件。基础组件和业务组件在 `panel-setting.js` 中登记，店铺组件分组在 `storefront-panel.js` 中维护。[组件注册表](../src/config/panel-setting.js) · [店铺组件注册](../src/config/storefront-panel.js)
+
+### 组件固定范式
+
+以下以「活动横幅」为例。`index.vue` 是固定入口，`component-setting/` 在需要独立表单时创建。
+
+```text
+src/widget/promo-banner/
+├── index.vue
+└── component-setting/
+    └── promo-banner-setting.vue
+```
+
+**渲染入口 `index.vue`** 在顶部的 `<script setup>` 中声明必传的 `widget`，从 `widget.componentConfig` 读取字段。现有实现可参考图文介绍的渲染组件。[图文介绍渲染组件](../src/widget/store-intro/index.vue)
+
+```vue
+<script setup>
+const props = defineProps({
+  widget: { type: Object, required: true }
+})
+</script>
+
+<template>
+  <section class="promo-banner">{{ props.widget.componentConfig.title }}</section>
+</template>
+```
+
+**设置表单 `promo-banner-setting.vue`** 通过 `defineModel('config', …)` 对接编辑器的 `v-model:config`。更新时替换配置对象并保留其余字段。[图文介绍设置表单](../src/widget/store-intro/component-setting/store-intro-setting.vue)
+
+```vue
+<script setup>
+const config = defineModel('config', { type: Object, required: true })
+</script>
+
+<template>
+  <a-form :model="config" layout="vertical">
+    <a-form-item field="title" label="标题">
+      <a-input
+        :model-value="config.title"
+        @update:model-value="config = { ...config, title: $event }"
+      />
+    </a-form-item>
+  </a-form>
+</template>
+```
+
+**组件注册项** 将下方对象加入基础组件分组的 `children`。使用示例图标时，在注册文件顶部导入 `markRaw` 和 `IconImage`。
+
+```js
+import { markRaw } from 'vue'
+import { IconImage } from '@arco-design/web-vue/es/icon'
+```
 
 ```js
 {
-  id: '1-3',
+  id: '1-4',
   label: '活动横幅',
-  icon: promoBannerIcon,
+  icon: markRaw(IconImage),
   name: 'promo-banner',
   useComponentName: 'promo-banner-setting',
-  componentConfig: { title: '' },
+  componentConfig: { title: '活动横幅' },
   maxCount: 1
 }
 ```
@@ -38,20 +95,98 @@
 | `label` / `icon` | 组件面板和管理列表使用的名称与图标。图标可使用模块导入的图片地址或通过 `markRaw` 注册的 Vue 图标组件。 |
 | `name` | `src/widget/` 下的目录名，该目录包含 `index.vue`。 |
 | `useComponentName` | 设置表单的文件名，不含 `.vue`。设置表单名在项目内保持唯一。为空时使用默认组件设置。 |
-| `componentConfig` | 实例的初始配置。编辑器在添加实例时复制它，配置值须可结构化克隆并可用 JSON 序列化。 |
+| `componentConfig` | 实例的初始配置。组件没有可配置字段时填写 `{}`。编辑器在添加实例时复制它，配置值须可结构化克隆并可用 JSON 序列化。 |
 | `maxCount` | 当前注册项在同一页面内的最大实例数，省略或填 `0` 表示不限。 |
 | `currentCount` | 可选的初始占用数。界面显示值由初始占用数加当前画布实例数得出。 |
 
 运行时的 `widget.id` 是画布实例的数字 ID，`widget.panelItemId` 是上表的注册项 ID。同一注册项可产生多个各自可编辑、排序和删除的实例。
 
-组件与表单通过 [自动导入目录](../src/auto-import/) 注册。新增表单需要使用额外的 Arco 组件时，在 `src/main.js` 中补充对应注册和样式。
+Vite 按目录自动收集渲染组件和设置表单。使用短横线命名目录和文件，`name` 对应组件目录名，`useComponentName` 对应表单文件名（去掉 `.vue`）。需要全局使用尚未注册的 Arco 组件时，补充对应的注册和样式。[Arco 注册入口](../src/main.js)
 
-## 新增页面类型
+### 开发后自查
 
-1. 添加 URL `type` 的枚举值。[页面类型枚举](../src/config/editor-enums.js)
-2. 注册枚举值，填写初始 `config`、对应的 `component` 文件名和按顺序排列的 `initialWidgetIds`。空画布使用空数组。[设置表单映射](../src/config/page-setting-select.js)
-3. 将表单放入 `src/layout/setting/page-setting/`，通过 `v-model:config` 接收和更新页面配置。画布使用 `config.title` 显示页面标题。
-4. 使用 `?type=对应值` 打开编辑器。省略 `type` 或使用未注册的值时加载默认页面。用 `?type=对应值&view=published` 查看同一类型的发布快照。
+- 从左侧点击或拖入组件，核对初始内容、设置表单和实时渲染。省略独立表单时，确认右侧显示默认组件设置。
+- 组件允许多个实例时，复制一个实例并分别修改，确认配置独立。设有数量上限时，确认达到上限后无法继续添加或复制。
+- 保存草稿并刷新，确认配置与顺序恢复。预览并发布，核对发布页上的显示和交互。已有组件修改字段结构时，同时验证旧草稿和发布快照。
+
+## 新增页面配置
+
+### 开发前准备
+
+- 确定 URL 中稳定的 `type` 值和页面类型说明。草稿与发布快照按类型存储，已使用的 `type` 变更时需要考虑数据迁移。
+- 确定页面标题、名称、额外配置字段及其初始值，判断现有表单能否覆盖这些字段。
+- 确定首次打开时需要预置哪些组件及其顺序，记录每个组件的注册项 ID。各页面类型共用左侧组件列表，预置清单只用于初始化画布。
+
+### 接入步骤
+
+1. 在 `PageType` 中登记新类型。入口通过该枚举识别 URL 中的 `type`，省略 `type` 或传入枚举中不存在的值时打开默认页面。[页面类型枚举](../src/config/editor-enums.js) · [页面入口](../src/app.vue)
+2. 在 `pageConfigSelect` 的 `settings` 中以该枚举值为键，登记初始字段、表单名和预置组件。[设置表单映射](../src/config/page-setting-select.js)
+3. 只需编辑标题和名称时，复用 `default-setting.vue`。需要额外字段时，在 `src/layout/setting/page-setting/` 下新建独立表单。两种写法共用现有编辑器和发布入口。[默认页面表单](../src/layout/setting/page-setting/default-setting.vue) · [页面表单映射](../src/auto-import/page-setting-map.js)
+
+### 页面配置固定范式
+
+以下以「活动首页」（`?type=activity-home`）为例。
+
+```text
+src/
+├── config/
+│   ├── editor-enums.js
+│   └── page-setting-select.js
+└── layout/setting/page-setting/
+    └── activity-home-setting.vue
+```
+
+**页面类型** 在 `editor-enums.js` 的 `PageType` 中加入以下枚举项。URL 中的 `type` 使用 `value`。
+
+```js
+ACTIVITY_HOME: { value: 'activity-home', label: '活动首页' }
+```
+
+**页面配置** 在 `page-setting-select.js` 的 `settings` 中加入以下配置项。
+
+```js
+[PageType.ACTIVITY_HOME]: {
+  config: { title: '活动首页', name: 'activity-home', subtitle: '本周活动' },
+  component: 'activity-home-setting',
+  initialWidgetIds: ['1-1', '2-1']
+}
+```
+
+| 字段 | 约定 |
+| --- | --- |
+| `config` | 页面级初始配置，字段与设置表单对应。`title` 用于画布、预览和发布页标题。 |
+| `component` | 页面设置表单的文件名（去掉 `.vue`）。复用默认表单时填写 `default-setting`，可省去新建表单的步骤。 |
+| `initialWidgetIds` | 按画布顺序填写已注册的组件 `id`。空画布填 `[]`。 |
+
+**独立设置表单 `activity-home-setting.vue`** 和组件设置表单一样，通过 `defineModel('config', …)` 对接 `v-model:config`。这里传入的是整页配置。示例复用标题和名称表单，再添加副标题编辑项。`subtitle` 会随页面配置保存，如需在预览和发布页展示，还要把它接入对应的渲染入口。[画布与预览](../src/layout/index.vue) · [发布页入口](../src/app.vue)
+
+```vue
+<script setup>
+import DefaultSetting from './default-setting.vue'
+
+const config = defineModel('config', { type: Object, required: true })
+</script>
+
+<template>
+  <default-setting v-model:config="config" />
+  <a-form :model="config" auto-label-width>
+    <a-form-item field="subtitle" label="活动副标题">
+      <a-input
+        :model-value="config.subtitle"
+        @update:model-value="config = { ...config, subtitle: $event }"
+      />
+    </a-form-item>
+  </a-form>
+</template>
+```
+
+已有草稿时，编辑器使用草稿中的页面配置与组件列表。修改初始字段或预置顺序后，可用尚无草稿的浏览器验证首次打开的效果。[草稿初始化](../src/layout/index.vue#L21-L32)
+
+### 开发后自查
+
+- 在该类型尚无草稿的浏览器中打开 `?type=activity-home`，检查页面标题、表单字段、预置组件及其顺序。
+- 更改页面字段和组件顺序，确认预览显示修改结果。保存后刷新同一地址，确认草稿恢复，再切换到 `?type=demo` 确认两个类型的草稿相互独立。
+- 发布后，在同一浏览器打开 `?type=activity-home&view=published`，核对标题与组件顺序是否符合发布时的内容。
 
 ## 快照格式与行为
 
